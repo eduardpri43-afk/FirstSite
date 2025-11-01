@@ -1,0 +1,176 @@
+﻿@{
+    ViewData["Title"] = "Аналітика магазину";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 bg-light border-end vh-100">
+            <h4 class="mt-3">Меню</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="/Admin/Panel">📦 Товари</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/Admin/Dashboards">📊 Аналітика</a></li>
+                <li class="nav-item"><a class="nav-link" href="/Admin/CreateProduct">➕ Додати товар</a></li>
+            </ul>
+        </div>
+
+        <div class="col-md-10 p-4">
+            <h1>📊 Аналітика магазину</h1>
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label>Від:</label>
+                    <input type="date" id="fromDate" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label>До:</label>
+                    <input type="date" id="toDate" class="form-control" />
+                </div>
+                <div class="col-md-6 align-self-end d-flex gap-2">
+                    <button class="btn btn-primary" onclick="loadAnalytics()">Завантажити</button>
+                    <button class="btn btn-outline-secondary" onclick="loadTestOrders()">Перевірити API</button>
+                </div>
+            </div>
+
+            <hr />
+            <h3>📈 Таймлайн продажів</h3>
+            <canvas id="timelineChart" height="80"></canvas>
+            <div id="timelineFallback" class="text-muted mt-2"></div>
+
+            <hr />
+            <h3>🧾 Покупки по клієнтах</h3>
+            <div id="clientSpendings" class="mt-2 text-muted"></div>
+
+            <hr />
+            <h3>📋 Деталі замовлень</h3>
+            <div id="orderDetails" class="mt-2 text-muted"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let timelineChart;
+
+        function loadAnalytics() {
+            const from = document.getElementById("fromDate").value;
+            const to = document.getElementById("toDate").value;
+
+            if (!from || !to || from > to) {
+                alert("Виберіть коректний період");
+                return;
+            }
+
+            document.getElementById('timelineFallback').innerText = "";
+            document.getElementById('clientSpendings').innerHTML = "";
+            document.getElementById('orderDetails').innerHTML = "";
+
+            // 📈 Таймлайн продажів
+            fetch(`/Admin/GetSalesTimeline?from=${from}&to=${to}`)
+                .then(r => r.json())
+                .then(points => {
+                    console.log("Timeline points:", points);
+                    if (timelineChart) timelineChart.destroy();
+                    if (!Array.isArray(points) || points.length === 0) {
+                        document.getElementById('timelineFallback').innerText = "Немає даних.";
+                        return;
+                    }
+
+                    const labels = points.map(p => {
+                        const d = new Date(p.timestamp ?? p.Timestamp);
+                        return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("uk-UA");
+                    });
+                    const data = points.map(p => (p.total ?? p.Total ?? 0));
+
+                    const ctx = document.getElementById('timelineChart').getContext('2d');
+                    timelineChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Сума продажів (грн)',
+                                data: data,
+                                borderColor: 'blue',
+                                backgroundColor: 'rgba(0,0,255,0.2)',
+                                fill: true,
+                                tension: 0.2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: { y: { beginAtZero: true } }
+                        }
+                    });
+                });
+
+            // 🧾 Покупки по клієнтах
+            fetch(`/Admin/GetClientSpendings?from=${from}&to=${to}`)
+                .then(r => r.json())
+                .then(clients => {
+                    console.log("Client spendings:", clients);
+                    const container = document.getElementById('clientSpendings');
+                    if (!Array.isArray(clients) || clients.length === 0) {
+                        container.innerText = "Немає покупок.";
+                        return;
+                    }
+
+                    let html = "<table class='table table-sm'><thead><tr><th>Клієнт</th><th class='text-end'>Сума (грн)</th></tr></thead><tbody>";
+                    clients.forEach(c => {
+                        const name = typeof c.name === 'string' ? c.name : (typeof c.Name === 'string' ? c.Name : "—");
+                        const total = typeof c.totalSpent === 'number' ? c.totalSpent.toFixed(2) :
+                                      (typeof c.TotalSpent === 'number' ? c.TotalSpent.toFixed(2) : "0.00");
+                        html += `<tr><td>${name}</td><td class='text-end'>${total}</td></tr>`;
+                    });
+                    html += "</tbody></table>";
+                    container.innerHTML = html;
+                });
+
+            // 📋 Деталі замовлень
+            fetch(`/Admin/GetOrderDetails?from=${from}&to=${to}`)
+                .then(r => r.json())
+                .then(details => {
+                    console.log("Order details:", details);
+                    const container = document.getElementById('orderDetails');
+                    if (!Array.isArray(details) || details.length === 0) {
+                        container.innerText = "Немає замовлень.";
+                        return;
+                    }
+
+                    let html = "<table class='table table-sm'><thead><tr><th>Email</th><th>Товар</th><th>К-сть</th><th>Ціна</th><th>Сума</th><th>Дата</th></tr></thead><tbody>";
+                    details.forEach(d => {
+                        const email = typeof d.email === 'string' ? d.email : "—";
+                        const product = typeof d.productName === 'string' ? d.productName : "—";
+                        const qty = typeof d.quantity === 'number' ? d.quantity : 0;
+                        const price = typeof d.price === 'number' ? d.price.toFixed(2) : "0.00";
+                        const total = typeof d.total === 'number' ? d.total.toFixed(2) : "0.00";
+                        const date = new Date(d.date);
+                        const formattedDate = isNaN(date.getTime()) ? "—" : date.toLocaleString("uk-UA");
+
+                        html += `<tr>
+                                    <td>${email}</td>
+                                    <td>${product}</td>
+                                    <td>${qty}</td>
+                                    <td>${price}</td>
+                                    <td>${total}</td>
+                                    <td>${formattedDate}</td>
+                                 </tr>`;
+                    });
+                    html += "</tbody></table>";
+                    container.innerHTML = html;
+                });
+        }
+
+        function loadTestOrders() {
+            fetch(`/Admin/GetTestOrders`)
+                .then(r => r.json())
+                .then(data => {
+                    console.log("Test orders:", data);
+                    alert(`Знайдено ${data.length} замовлень. Перевір консоль.`);
+                })
+                .catch(err => {
+                    console.error("Помилка при запиті GetTestOrders:", err);
+                    alert("Помилка при запиті до API.");
+                });
+        }
+    </script>
+}

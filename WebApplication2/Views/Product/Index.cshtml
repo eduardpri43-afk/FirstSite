@@ -1,0 +1,132 @@
+﻿@model List<FirstSite.Models.Product>
+@using FirstSite.Models
+
+@{
+    ViewData["Title"] = "Каталог товарів";
+    var selectedCategory = Context.Request.Query["category"].ToString();
+    var selectedSort = Context.Request.Query["sortOrder"].ToString();
+    var searchQuery = Context.Request.Query["search"].ToString();
+    var userName = Context.Session.GetString("UserName") ?? "Гість";
+    var grouped = ViewBag.GroupedProducts as List<IGrouping<string, FirstSite.Models.Product>>;
+    var categories = ViewBag.Categories as List<Category>;
+
+    var allowedRoots = new[] {
+        "Комп’ютери та ноутбуки",
+        "Смартфони та гаджети",
+        "Аксесуари"
+    };
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- 🔹 Ліва панель -->
+        <div class="col-lg-3 col-md-4 bg-light border-end py-4">
+            <div class="px-3 mb-4">
+                <h5 class="text-muted">👤 Вітаємо, <strong>@userName</strong></h5>
+            </div>
+
+            <!-- 🌳 Категорії -->
+            <div class="px-3">
+                <h6 class="text-muted">📂 Категорії</h6>
+                <ul class="list-unstyled">
+                    @if (categories != null)
+                    {
+                        foreach (var parent in categories.Where(c => c.ParentId == null && allowedRoots.Contains(c.Name)))
+                        {
+                            <li>
+                                <span class="toggle" onclick="toggleChildren(@parent.Id)" style="cursor:pointer;">▶</span>
+                                <a href="@Url.Action("Index", "Product", new { category = parent.Name })" class="text-dark fw-bold ms-1">
+                                    @parent.Name
+                                </a>
+
+                                <ul id="children-@parent.Id" class="ms-3 mt-1" style="display:none;">
+                                    @foreach (var child in categories.Where(c => c.ParentId == parent.Id))
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("Index", "Product", new { category = child.Name })" class="text-secondary">
+                                                @child.Name
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="text-danger">Категорії не завантажено</li>
+                    }
+                </ul>
+            </div>
+
+            <!-- 🔍 Пошук і сортування -->
+            <form method="get" class="px-3 mt-4">
+                <input type="text" name="search" value="@searchQuery" class="form-control mb-3" placeholder="Пошук товару..." />
+                <select name="sortOrder" class="form-select mb-3">
+                    <option value="">Без сортування</option>
+                    <option value="price_asc" selected="@(string.Equals(selectedSort, "price_asc", StringComparison.OrdinalIgnoreCase))">Ціна ↑</option>
+                    <option value="price_desc" selected="@(string.Equals(selectedSort, "price_desc", StringComparison.OrdinalIgnoreCase))">Ціна ↓</option>
+                    <option value="newest" selected="@(string.Equals(selectedSort, "newest", StringComparison.OrdinalIgnoreCase))">Нові → старі</option>
+                </select>
+                <button type="submit" class="btn btn-dark w-100">🔍 Застосувати</button>
+                <a href="/Product/Index" class="btn btn-outline-secondary w-100 mt-2">🔄 Очистити фільтри</a>
+            </form>
+        </div>
+
+        <!-- 🔸 Контент -->
+        <div class="col-lg-9 col-md-8 py-4">
+            <h2 class="mb-4 text-center">Всі товари</h2>
+            <p class="text-center text-muted">Знайдено: <strong>@Model.Count</strong> товар(ів)</p>
+
+            @if (grouped == null || !grouped.Any())
+            {
+                <div class="alert alert-warning text-center">Нічого не знайдено за заданими параметрами.</div>
+            }
+            else
+            {
+                foreach (var group in grouped)
+                {
+                    <div class="row">
+                        @foreach (var product in group)
+                        {
+                            <div class="col-md-6 col-xl-4 mb-4">
+                                <div class="card h-100 shadow-sm">
+                                    <img src="/images/default.jpg" class="card-img-top img-fluid" alt="@product.Name" />
+                                    <div class="card-body">
+                                        <h5 class="card-title">@product.Name</h5>
+                                        <p class="card-text text-muted">@product.Description</p>
+                                        <p class="fw-bold text-success">₴@product.Price.ToString("N2")</p>
+                                        <p class="text-muted">В наявності: <strong>@product.Stock</strong></p>
+
+                                        <div class="d-flex flex-wrap gap-2 mt-3">
+                                            <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id"
+                                               class="btn btn-outline-primary">🔍 Переглянути</a>
+
+                                            @if (Context.Session.GetInt32("UserId") != null)
+                                            {
+                                                <a asp-controller="Cart" asp-action="Add" asp-route-productId="@product.Id"
+                                                   class="btn btn-success">🛒 Додати в кошик</a>
+                                            }
+                                            else
+                                            {
+                                                <a asp-controller="User" asp-action="Login"
+                                                   class="btn btn-outline-warning">🔐 Увійти, щоб додати</a>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleChildren(id) {
+        const el = document.getElementById('children-' + id);
+        el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+    }
+</script>

@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "Головна";
+}
+
+<!-- 🔥 Головний банер -->
+<div class="container-fluid bg-dark text-white py-5 mb-5">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold">🛍️ Ласкаво просимо до FirstSite!</h1>
+        <p class="lead">Ваш улюблений онлайн-магазин техніки та гаджетів</p>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-success btn-lg mt-3">Перейти до каталогу</a>
+    </div>
+</div>
+
+<!-- 🧭 Категорії -->
+<div class="container mb-5">
+    <h3 class="text-center mb-4">🔎 Оберіть категорію</h3>
+    <div class="row text-center">
+        <div class="col-md-3 mb-3">
+            <a asp-controller="Product" asp-action="Index" asp-route-category="Ноутбуки" class="btn btn-outline-primary w-100 py-3">
+                💻 Ноутбуки
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a asp-controller="Product" asp-action="Index" asp-route-category="Смартфони" class="btn btn-outline-primary w-100 py-3">
+                📱 Смартфони
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a asp-controller="Product" asp-action="Index" asp-route-category="Навушники" class="btn btn-outline-primary w-100 py-3">
+                🎧 Навушники
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a asp-controller="Product" asp-action="Index" asp-route-category="Аксесуари" class="btn btn-outline-primary w-100 py-3">
+                ⚙️ Аксесуари
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 🌟 Популярні товари -->
+<div class="container mb-5">
+    <h3 class="text-center mb-4">🔥 Популярні товари</h3>
+    <div class="row">
+        @* Приклад товарів — заміни на реальні *@
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="~/images/macbook.jpg" class="card-img-top" alt="MacBook Pro">
+                <div class="card-body">
+                    <h5 class="card-title">Apple MacBook Pro 16</h5>
+                    <p class="card-text">Потужний ноутбук для професіоналів</p>
+                    <p class="fw-bold">₴109 999,00</p>
+                    <a asp-controller="Product" asp-action="Details" asp-route-id="1" class="btn btn-outline-dark">Детальніше</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="~/images/airpods.jpg" class="card-img-top" alt="AirPods Pro">
+                <div class="card-body">
+                    <h5 class="card-title">AirPods Pro</h5>
+                    <p class="card-text">Бездротові навушники з шумозаглушенням</p>
+                    <p class="fw-bold">₴6 999,00</p>
+                    <a asp-controller="Product" asp-action="Details" asp-route-id="2" class="btn btn-outline-dark">Детальніше</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="~/images/asusrog.jpg" class="card-img-top" alt="ASUS ROG">
+                <div class="card-body">
+                    <h5 class="card-title">ASUS ROG Strix G15</h5>
+                    <p class="card-text">Ігровий ноутбук з потужною графікою</p>
+                    <p class="fw-bold">₴46 999,00</p>
+                    <a asp-controller="Product" asp-action="Details" asp-route-id="3" class="btn btn-outline-dark">Детальніше</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

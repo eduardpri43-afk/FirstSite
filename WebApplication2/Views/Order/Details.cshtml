@@ -1,0 +1,44 @@
+﻿@model FirstSite.Models.Order
+
+<h2>Замовлення №@Model.Id</h2>
+<p>Дата оформлення: @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+
+@if (Model.IsPaid)
+{
+    <div class="alert alert-success">
+        ✅ Замовлення оплачено<br />
+        💳 Картка: <strong>@Model.MaskedCard</strong>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        ⏳ Очікує оплату
+    </div>
+}
+
+<table class="table table-bordered mt-3">
+    <thead class="table-light">
+        <tr>
+            <th>Товар</th>
+            <th>Кількість</th>
+            <th>Ціна за одиницю</th>
+            <th>Сума</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.Product.Name</td>
+                <td>@item.Quantity</td>
+                <td>@item.Product.Price ₴</td>
+                <td>@(item.Product.Price* item.Quantity) ₴</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<p class="fw-bold">
+    Загальна сума: @Model.TotalPrice.ToString("N2") ₴
+</p>

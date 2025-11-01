@@ -1,0 +1,42 @@
+﻿@model FirstSite.Models.User
+
+@{
+    ViewData["Title"] = "Вхід до акаунту";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h3 class="text-center mb-4">Вхід до акаунту</h3>
+
+                    <form asp-controller="User" asp-action="Login" method="post">
+                        <div class="form-group mb-3">
+                            <label asp-for="Email" class="form-label">📧 Email</label>
+                            <input asp-for="Email" class="form-control" placeholder="Введіть ваш email" />
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="Password" class="form-label">🔒 Пароль</label>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="Введіть пароль" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Увійти</button>
+                    </form>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger mt-3 text-center">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    <div class="text-center mt-3">
+                        <a href="/User/Register" class="text-decoration-none">Ще не маєте акаунту? Зареєструйтесь</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

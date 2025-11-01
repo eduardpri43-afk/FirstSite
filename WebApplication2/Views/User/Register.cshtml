@@ -1,0 +1,45 @@
+﻿@model FirstSite.Models.User
+
+@{
+    ViewData["Title"] = "Реєстрація";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h3 class="text-center mb-4">Реєстрація акаунту</h3>
+
+                    <form asp-controller="User" asp-action="Register" method="post">
+                        <div class="form-group mb-3">
+                            <label asp-for="Email" class="form-label">📧 Email</label>
+                            <input asp-for="Email" class="form-control" placeholder="Введіть ваш email" />
+                        </div>
+                        <div class="form-group mb-3">
+                            <label asp-for="Name" class="form-label">👤 Ім’я</label>
+                            <input asp-for="Name" class="form-control" placeholder="Введіть ваше ім’я" />
+                        </div>
+                        <div class="form-group mb-4">
+                            <label asp-for="Password" class="form-label">🔒 Пароль</label>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="Введіть пароль" />
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">Зареєструватися</button>
+                    </form>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger mt-3 text-center">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    <div class="text-center mt-3">
+                        <a href="/User/Login" class="text-decoration-none">Вже маєте акаунт? Увійдіть</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,33 @@
+﻿@model FirstSite.Models.Product
+
+@{
+    ViewData["Title"] = "Деталі товару";
+}
+
+<div class="container py-5">
+    <h2 class="mb-4 text-center">@Model.Name</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <img src="/images/default.jpg" class="img-fluid rounded shadow-sm" alt="@Model.Name" />
+        </div>
+
+        <div class="col-md-6">
+            <p class="lead">@Model.Description</p>
+            <h4 class="text-success fw-bold">@Model.Price.ToString("C")</h4>
+            <p class="text-muted">Залишилось на складі: <strong>@Model.Stock</strong> шт.</p>
+
+            <div class="mt-3">
+                <a asp-controller="Cart" asp-action="Add" asp-route-productId="@Model.Id" class="btn btn-success btn-lg">
+                    🛒 Додати в кошик
+                </a>
+            </div>
+
+            <div class="mt-4">
+                <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">
+                    ← Назад до каталогу
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

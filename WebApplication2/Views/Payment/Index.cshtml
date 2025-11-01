@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "Оплата";
+    var total = ViewBag.Total;
+    var orderId = ViewBag.OrderId;
+}
+
+<div class="container py-5">
+    <h2 class="text-center mb-4">💳 Оплата замовлення №@orderId</h2>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form asp-action="Confirm" method="post">
+                        <input type="hidden" name="orderId" value="@orderId" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Номер картки</label>
+                            <input type="text" name="cardNumber" class="form-control" placeholder="0000 1111 2222 3333" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ім’я власника</label>
+                            <input type="text" name="cardHolder" class="form-control" placeholder="Ім’я на картці" required />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Термін дії</label>
+                                <input type="text" name="expiry" class="form-control" placeholder="MM/YY" required />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">CVV</label>
+                                <input type="text" name="cvv" class="form-control" placeholder="123" required />
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-3">
+                            <strong>Сума до сплати: ₴@total.ToString("N2")</strong>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">✅ Підтвердити оплату</button>
+                    </form>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger mt-3 text-center">
+                            @ViewBag.Error
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
